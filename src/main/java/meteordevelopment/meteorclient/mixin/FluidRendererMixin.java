@@ -101,6 +101,6 @@ public abstract class FluidRendererMixin {
             return ARGB.color(alpha, ARGB.red(color), ARGB.green(color), ARGB.blue(color));
         }
 
-        return color;
+        return ARGB.opaque(color);
     }
 }
