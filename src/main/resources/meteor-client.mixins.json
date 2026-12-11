@@ -176,6 +176,7 @@
     "RenderTypeAccessor",
     "ResourceLoadStateTrackerAccessor",
     "ScreenEffectRendererMixin",
+    "SectionBufferBuilderMixin",
     "ScreenMixin",
     "ServerboundMovePlayerPacketAccessor",
     "ServerboundMovePlayerPacketMixin",

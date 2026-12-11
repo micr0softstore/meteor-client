@@ -6,7 +6,6 @@
 package meteordevelopment.meteorclient.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.mojang.blaze3d.vertex.QuadInstance;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.render.Xray;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -19,9 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.state.BlockState;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -32,9 +29,6 @@ import java.util.List;
 
 @Mixin(ModelBlockRenderer.class)
 public abstract class ModelBlockRendererMixin {
-    @Shadow
-    @Final
-    private QuadInstance quadInstance;
 
     @Unique
     private static final ThreadLocal<Integer> ALPHAS = ThreadLocal.withInitial(() -> -1);
@@ -47,13 +41,13 @@ public abstract class ModelBlockRendererMixin {
         else ALPHAS.set(alpha);
     }
 
-    @Inject(method = "putQuadWithTint", at = @At("HEAD"))
-    private void putQuadWithTint$xray(BlockQuadOutput output, float x, float y, float z, BlockAndTintGetter level, BlockState state, BlockPos pos, BakedQuad quad, CallbackInfo ci) {
+    @ModifyArg(
+        method = "putQuadWithTint",
+        at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/QuadInstance;setColor(I)V")
+    )
+    private int putQuadWithTint$xrayColor(int color) {
         int alpha = ALPHAS.get();
-
-        if (alpha != -1) {
-            quadInstance.setColor(ARGB.multiply(quadInstance.getColor(), ARGB.color(alpha, 255, 255, 255)));
-        }
+        return alpha == -1 ? ARGB.opaque(color) : ARGB.color(alpha, ARGB.red(color), ARGB.green(color), ARGB.blue(color));
     }
 
     @ModifyArg(
